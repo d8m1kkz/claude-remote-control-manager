@@ -1,0 +1,117 @@
+import { ListView, Palette } from "std-widgets.slint";
+
+global Size {
+    out property <length> row-height: 40px;
+    out property <int> max-rows: 12;
+    out property <length> panel-width: 320px;
+    out property <length> empty-height: 64px;
+}
+
+export struct ServerRow {
+    name: string,
+    dot: color,
+    has-window: bool,
+    has-info: bool,
+}
+
+component TextButton inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+
+    width: 56px;
+    border-radius: 4px;
+    background: area.has-hover ? Palette.control-background : transparent;
+
+    Text {
+        text: root.text;
+        color: Palette.accent-background;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    area := TouchArea { clicked => { root.clicked(); } }
+}
+
+component ServerLine inherits Rectangle {
+    in property <ServerRow> row;
+    callback toggle();
+    callback open-window();
+    callback open-info();
+
+    height: Size.row-height;
+    background: line-area.has-hover ? Palette.alternate-background : transparent;
+
+    line-area := TouchArea { clicked => { root.toggle(); } }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 8px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 10px;
+
+        VerticalLayout {
+            width: 12px;
+            alignment: center;
+            Rectangle {
+                width: 12px;
+                height: 12px;
+                border-radius: 6px;
+                background: row.dot;
+            }
+        }
+        Text {
+            text: row.name;
+            color: Palette.foreground;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        if row.has-info: TextButton {
+            text: "Инфо";
+            clicked => { root.open-info(); }
+        }
+        if row.has-window: TextButton {
+            text: "окно";
+            clicked => { root.open-window(); }
+        }
+    }
+}
+
+export component Panel inherits Window {
+    in property <[ServerRow]> servers;
+    callback toggle(string);
+    callback open-window(string);
+    callback open-info(string);
+
+    no-frame: true;
+    always-on-top: true;
+    background: Palette.background;
+    width: Size.panel-width;
+    height: servers.length == 0 ? Size.empty-height : min(servers.length, Size.max-rows) * Size.row-height + 2px;
+
+    Rectangle {
+        border-width: 1px;
+        border-color: Palette.border;
+    }
+
+    if servers.length == 0: Text {
+        text: "Нет папок";
+        color: Palette.foreground;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    ListView {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        for row in servers: ServerLine {
+            row: row;
+            toggle => { root.toggle(row.name); }
+            open-window => { root.open-window(row.name); }
+            open-info => { root.open-info(row.name); }
+        }
+    }
+}

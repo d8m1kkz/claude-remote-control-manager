@@ -1,0 +1,30 @@
+import { Button, Palette } from "std-widgets.slint";
+
+export component ErrorDialog inherits Window {
+    in property <string> caption;
+    in property <string> message;
+    callback close();
+
+    title: caption;
+    preferred-width: 460px;
+    background: Palette.background;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 16px;
+
+        Text {
+            text: message;
+            color: Palette.foreground;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            alignment: end;
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.close(); }
+            }
+        }
+    }
+}

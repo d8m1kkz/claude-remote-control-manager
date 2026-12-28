@@ -1,0 +1,23 @@
+name: Сборка Windows-client
+
+on:
+  push:
+    paths: ["Windows-client/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Windows-client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Windows-client
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc-tray
+          path: Windows-client/target/release/rc-tray.exe
