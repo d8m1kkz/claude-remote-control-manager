@@ -28,13 +28,24 @@ pub struct App {
     last_icon: Cell<Option<(Rgb, usize)>>,
 }
 
+// Панель закрывается, когда фокус уходит из неё
+pub fn hide_on_focus_loss(panel: &Panel) {
+    let weak = panel.as_weak();
+    panel.window().on_winit_window_event(move |_, event| {
+        if let winit::event::WindowEvent::Focused(false) = event {
+            weak.unwrap().hide().unwrap();
+        }
+        EventResult::Propagate
+    });
+}
+
 impl App {
-    pub fn new(config: Config) -> Rc<App> {
+    pub fn new(config: Config, panel: Panel) -> Rc<App> {
         let rows = Rc::new(VecModel::default());
         let app = Rc::new(App {
             config,
             tray: Tray::new().unwrap(),
-            panel: Panel::new().unwrap(),
+            panel,
             rows: rows.clone(),
             painter: IconPainter::new(),
             servers: RefCell::new(Vec::new()),
@@ -44,6 +55,7 @@ impl App {
         app.panel.set_servers(ModelRc::from(rows));
         app.connect_tray();
         app.connect_panel();
+        app.tray.show().unwrap();
         app
     }
 
@@ -66,14 +78,6 @@ impl App {
         self.panel.on_open_info(move |name| {
             app.panel.hide().unwrap();
             info_window::open(&app.config, &name);
-        });
-        // Панель закрывается, когда фокус уходит из неё
-        let weak = self.panel.as_weak();
-        self.panel.window().on_winit_window_event(move |_, event| {
-            if let winit::event::WindowEvent::Focused(false) = event {
-                weak.unwrap().hide().unwrap();
-            }
-            EventResult::Propagate
         });
     }
 
