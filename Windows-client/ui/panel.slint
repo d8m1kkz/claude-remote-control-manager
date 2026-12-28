@@ -33,7 +33,7 @@ component TextButton inherits Rectangle {
 }
 
 component ServerLine inherits Rectangle {
-    in property <ServerRow> row;
+    in property <ServerRow> server;
     callback toggle();
     callback open-window();
     callback open-info();
@@ -57,21 +57,21 @@ component ServerLine inherits Rectangle {
                 width: 12px;
                 height: 12px;
                 border-radius: 6px;
-                background: row.dot;
+                background: server.dot;
             }
         }
         Text {
-            text: row.name;
+            text: server.name;
             color: Palette.foreground;
             vertical-alignment: center;
             overflow: elide;
             horizontal-stretch: 1;
         }
-        if row.has-info: TextButton {
+        if server.has-info: TextButton {
             text: "Инфо";
             clicked => { root.open-info(); }
         }
-        if row.has-window: TextButton {
+        if server.has-window: TextButton {
             text: "окно";
             clicked => { root.open-window(); }
         }
@@ -107,11 +107,11 @@ export component Panel inherits Window {
         y: 1px;
         width: parent.width - 2px;
         height: parent.height - 2px;
-        for row in servers: ServerLine {
-            row: row;
-            toggle => { root.toggle(row.name); }
-            open-window => { root.open-window(row.name); }
-            open-info => { root.open-info(row.name); }
+        for item in servers: ServerLine {
+            server: item;
+            toggle => { root.toggle(item.name); }
+            open-window => { root.open-window(item.name); }
+            open-info => { root.open-info(item.name); }
         }
     }
 }
