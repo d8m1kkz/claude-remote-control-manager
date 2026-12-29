@@ -4,7 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using System.Net.Http;
 using Hardcodet.Wpf.TaskbarNotification;
+using Velopack;
+using Velopack.Sources;
 using Color = System.Drawing.Color;
 
 namespace RcTray;
@@ -16,9 +19,11 @@ namespace RcTray;
 //   Левая кнопка     - список папок.
 //   Правая кнопка    - пункт "Выход": остановить все серверы и закрыть программу.
 // Если сервер ждёт ответа на вопрос, его окно открывается само.
+// Установленная программа при запуске обновляется из выпусков на GitHub.
 public partial class App : Application
 {
     static readonly TimeSpan Interval = TimeSpan.FromSeconds(5); // между опросами
+    const string RepoUrl = "https://github.com/d8m1kkz/claude-remote-control-manager";
     const int ToolTipLimit = 63;
     const string WindowLabel = "окно";
     const string InfoLabel = "Инфо";
@@ -30,6 +35,15 @@ public partial class App : Application
     readonly ContextMenu exitMenu = new();
     readonly DispatcherTimer timer = new() { Interval = Interval };
     TaskbarIcon tray = null!;
+
+    [STAThread]
+    static void Main()
+    {
+        VelopackApp.Build().Run();
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -61,6 +75,27 @@ public partial class App : Application
         UpdateStatus();
         timer.Tick += (_, _) => UpdateStatus();
         timer.Start();
+
+        Update();
+    }
+
+    // Ставит новый выпуск, если он есть, и перезапускает программу; серверы продолжают работать
+    async void Update()
+    {
+        var manager = new UpdateManager(new GithubSource(RepoUrl, null, false));
+        if (!manager.IsInstalled) return; // запуск из bin, без установки
+        try
+        {
+            var update = await manager.CheckForUpdatesAsync();
+            if (update == null) return;
+            await manager.DownloadUpdatesAsync(update);
+            tray.Dispose();
+            manager.ApplyUpdatesAndRestart(update);
+        }
+        catch (HttpRequestException)
+        {
+            // нет связи, проверим при следующем запуске
+        }
     }
 
     // Закрывает ранее запущенную копию программы, чтобы работала только новая

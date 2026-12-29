@@ -1,23 +1,32 @@
-name: Сборка Windows-client
+name: Выпуск Windows-client
 
 on:
   push:
+    branches: [main]
     paths: ["Windows-client/**", ".github/workflows/build.yml"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+env:
+  VPK_VERSION: 1.2.161 # как у пакета Velopack в RcTray.csproj
+  APP_VERSION: 1.0.${{ github.run_number }}
+  REPO_URL: https://github.com/${{ github.repository }}
+
 jobs:
-  build:
+  release:
     runs-on: windows-latest
     defaults:
       run:
         working-directory: Windows-client
     steps:
       - uses: actions/checkout@v4
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
         with:
-          workspaces: Windows-client
-      - run: cargo build --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rc-tray
-          path: Windows-client/target/release/rc-tray.exe
+          dotnet-version: 10.0.x
+      - run: dotnet build -c Release -p:Version=${{ env.APP_VERSION }}
+      - run: dotnet tool install -g vpk --version ${{ env.VPK_VERSION }}
+      - run: vpk download github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }}
+      - run: vpk pack --packId RcTray --packVersion ${{ env.APP_VERSION }} --packDir bin\Release --mainExe RcTray.exe --runtime win-x64 --framework net10.0-x64-desktop
+      - run: vpk upload github --repoUrl ${{ env.REPO_URL }} --token ${{ secrets.GITHUB_TOKEN }} --publish --tag v${{ env.APP_VERSION }} --releaseName "rc-tray ${{ env.APP_VERSION }}"
