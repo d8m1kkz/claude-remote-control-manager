@@ -45,7 +45,7 @@ def tmux_servers():
                              '-F', '#{session_name} #{pane_pid}'], capture_output=True, text=True)
     servers = {}
     for line in result.stdout.splitlines():
-        folder, pid = line.split()
+        folder, pid = line.rsplit(' ', 1)
         servers[folder] = pid
     return servers
 

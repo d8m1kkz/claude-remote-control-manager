@@ -1,0 +1,16 @@
+[Unit]
+Description=REST server for claude remote-control
+After=network.target
+
+[Service]
+User=dima
+# tmux needs a UTF-8 locale to keep non-Latin session titles
+Environment=LANG=C.UTF-8
+ExecStart=/home/dima/projects/remote-control/rc-api.py
+# Stopping the service must not stop tmux with the claude servers
+KillMode=process
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

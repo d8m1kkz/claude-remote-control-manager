@@ -1,0 +1,31 @@
+# rc-api.py: REST-сервер
+
+Договор между `rc-api.py` и клиентами. REST-сервер вызывает [rc.sh](rc.md) и [rc-info.py](rc-info.md), формат их вывода описан там. Термины описаны в [CONTEXT.md](CONTEXT.md).
+
+## Адрес
+
+REST-сервер слушает только `127.0.0.1:8080`. Снаружи доступ даёт Caddy: HTTPS и вход по имени и паролю.
+
+## Запросы
+
+| Запрос | Что делает | Ответ |
+|---|---|---|
+| `GET /servers` | состояние серверов всех папок | JSON, как `rc.sh status` |
+| `POST /start?folder=ПАПКА` | запускает сервер папки | пусто |
+| `POST /stop?folder=ПАПКА` | останавливает сервер папки | пусто |
+| `GET /info?folder=ПАПКА` | сведения о сессиях | JSON, как `rc-info.py` |
+
+Успех — код 200. Ошибка скрипта — код 400 и её текст. Неизвестный путь — код 404.
+
+Имя папки кодируется как параметр URL.
+
+## Служба
+
+Установка на Ubuntu, репозиторий лежит в `/home/dima/projects/remote-control`:
+
+```
+sudo cp /home/dima/projects/remote-control/rc-api.service /etc/systemd/system/
+sudo systemctl enable --now rc-api
+```
+
+Перезапуск службы не останавливает серверы `claude`.
