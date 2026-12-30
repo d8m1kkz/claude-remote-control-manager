@@ -7,6 +7,7 @@
 - `rc.sh` запускает, останавливает и показывает состояние серверов. Договор: [rc.md](rc.md).
 - `rc-info.py` выдаёт сведения о сессиях сервера одной папки. Договор: [rc-info.md](rc-info.md).
 - `rc-api.py` — REST-сервер: даёт вызывать оба скрипта по сети. Служба systemd `rc-api.service`. Договор: [rc-api.md](rc-api.md).
+- `rc.html` — веб-интерфейс по адресу `/rc`, окно сервера в нём показывает `ttyd` (служба `rc-terminal.service`).
 - Трей — клиент Windows на C# и WPF в папке `Windows-client`, описание: [Windows-client/CLAUDE.md](Windows-client/CLAUDE.md). Вызывает оба скрипта через `wsl.exe`.
 - `rc.conf` лежит рядом с `rc.sh`. В `HIDE` перечислены шаблоны имён папок, которые не показываются. Если файла нет, `rc.sh` создаёт его сам.
 
