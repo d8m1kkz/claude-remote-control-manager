@@ -12,8 +12,8 @@ public record Result(int Code, string Out, string Err);
 public static class Rc
 {
     const string Distro = "Ubuntu";
-    const string RcScript = "/home/dima/projects/remote-control/rc.sh";
-    const string InfoScript = "/home/dima/projects/remote-control/rc-info.py";
+    const string RcScript = "/home/dima/projects/claude-remote-control-manager/rc.sh";
+    const string InfoScript = "/home/dima/projects/claude-remote-control-manager/rc-info.py";
 
     public static Result Invoke(params string[] args) => Read(RcScript, args);
 

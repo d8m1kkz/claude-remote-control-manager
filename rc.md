@@ -5,7 +5,7 @@
 ## Вызов
 
 ```
-wsl.exe -d Ubuntu -e /home/dima/projects/remote-control/rc.sh КОМАНДА [ПАПКА]
+wsl.exe -d Ubuntu -e /home/dima/projects/claude-remote-control-manager/rc.sh КОМАНДА [ПАПКА]
 ```
 
 Код выхода и stderr: см. [CLAUDE.md](CLAUDE.md). Список скрытых папок читается из `rc.conf`, который создаётся при первом вызове, если его нет (см. [CLAUDE.md](CLAUDE.md)).

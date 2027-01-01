@@ -6,7 +6,7 @@ After=network.target
 User=dima
 Environment=LANG=C.UTF-8
 # The ttyd package has its own service on the same port, it must be disabled
-ExecStart=/usr/bin/ttyd -i lo -p 7681 -b /terminal -W -a -O /home/dima/projects/remote-control/rc.sh attach
+ExecStart=/usr/bin/ttyd -i lo -p 7681 -b /terminal -W -a -O /home/dima/projects/claude-remote-control-manager/rc.sh attach
 KillMode=process
 Restart=on-failure
 RestartSec=5

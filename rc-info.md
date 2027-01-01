@@ -6,7 +6,7 @@
 ## Вызов
 
 ```
-wsl.exe -d Ubuntu -e /home/dima/projects/remote-control/rc-info.py ПАПКА
+wsl.exe -d Ubuntu -e /home/dima/projects/claude-remote-control-manager/rc-info.py ПАПКА
 ```
 
 Код выхода и stderr: см. [CLAUDE.md](CLAUDE.md). Если у папки нет сервера, код 1 и текст в stderr. При ошибке в stdout ничего полезного нет.
