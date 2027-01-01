@@ -28,12 +28,12 @@ REST-сервер слушает только `127.0.0.1:8080`. Снаружи �
 
 ## Служба
 
-Установка на Ubuntu, репозиторий лежит в `/home/dima/projects/remote-control`:
+Установка на Ubuntu, репозиторий лежит в `/home/dima/projects/claude-remote-control-manager`:
 
 ```
 sudo apt install -y ttyd
 sudo systemctl disable --now ttyd
-sudo cp /home/dima/projects/remote-control/rc-api.service /home/dima/projects/remote-control/rc-terminal.service /etc/systemd/system/
+sudo cp /home/dima/projects/claude-remote-control-manager/rc-api.service /home/dima/projects/claude-remote-control-manager/rc-terminal.service /etc/systemd/system/
 sudo systemctl enable --now rc-api rc-terminal
 ```
 

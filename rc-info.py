@@ -4,7 +4,7 @@
 #
 #   rc-info.py FOLDER
 #
-# Called directly, not through rc.sh: wsl.exe -d Ubuntu -e /home/dima/projects/remote-control/rc-info.py FOLDER
+# Called directly, not through rc.sh: wsl.exe -d Ubuntu -e /home/dima/projects/claude-remote-control-manager/rc-info.py FOLDER
 #
 #   Level 1: session of this server, by its title from the server window;
 #            repeated titles get a number, like "Title (2)"

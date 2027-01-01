@@ -15,7 +15,10 @@ CONF="$SCRIPT_DIR/rc.conf"
 SOCKET="rc"
 # wsl.exe -e does not read ~/.profile, so claude runs in a login shell to get the user PATH.
 # ANTHROPIC_* are removed after the profile is read, otherwise the server does not start.
-RUN='unset ANTHROPIC_BASE_URL ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN; exec claude remote-control'
+RUN='unset ANTHROPIC_BASE_URL ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN; exec claude remote-control "$@"'
+# In a git folder every session gets its own branch and copy. Other folders cannot use worktrees.
+GIT_FLAGS=(--spawn worktree --no-create-session-in-dir)
+CLAUDE_JSON="$HOME/.claude.json"
 
 if [[ ! -f "$CONF" ]]; then
     cat > "$CONF" <<'EOF'
@@ -89,14 +92,37 @@ cmd_status() {
     printf ']\n'
 }
 
+# Answers "Trust this folder?" in advance, the way claude itself saves the answer
+trust_folder() {
+    python3 - "$CLAUDE_JSON" "$1" <<'EOF'
+import json, os, sys, tempfile
+
+config_path, folder = sys.argv[1], os.path.realpath(sys.argv[2])
+with open(config_path, encoding="utf-8") as file:
+    config = json.load(file)
+project = config.setdefault("projects", {}).setdefault(folder, {})
+if not project.get("hasTrustDialogAccepted"):
+    project["hasTrustDialogAccepted"] = True
+    handle, temp_path = tempfile.mkstemp(dir=os.path.dirname(config_path))
+    with os.fdopen(handle, "w", encoding="utf-8") as file:
+        json.dump(config, file, indent=2, ensure_ascii=False)
+    os.replace(temp_path, config_path)
+EOF
+}
+
+is_git_folder() { git -C "$1" rev-parse --git-dir >/dev/null 2>&1; }
+
 cmd_start() {
     check_folder "$1"
-    local s
+    local s dir flags=()
     s="$(session "$1")"
+    dir="$PROJECTS_DIR/$1"
     [[ "$(state "$1")" != running ]] || fail "already running: $1"
+    trust_folder "$dir" || fail "cannot mark folder as trusted: $1"
+    is_git_folder "$dir" && flags=("${GIT_FLAGS[@]}")
     t kill-session -t "=$s" 2>/dev/null
     t start-server \; set-option -g remain-on-exit on \; \
-        new-session -d -s "$s" -c "$PROJECTS_DIR/$1" bash -lc "$RUN"
+        new-session -d -s "$s" -c "$dir" bash -lc "$RUN" claude "${flags[@]}"
 }
 
 cmd_stop() {
