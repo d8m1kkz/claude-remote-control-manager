@@ -346,15 +346,22 @@ def describe_folder(folder):
     if len(titles) != len(running):
         titles = [s['name'] for s in running]
 
-    sessions, titles_taken = {}, []
-    for session, title in zip(running, titles):
-        log = find_session_log(session['sessionId'])
+    return describe_sessions(folder, [(s['sessionId'], title) for s, title in zip(running, titles)])
+
+
+def describe_sessions(folder, sessions):
+    """Tree of the sessions, given as pairs (session id, title) in the order of their start.
+    rc-api.py calls it too."""
+    result, titles_taken = {}, []
+    for session_id, title in sessions:
+        log = find_session_log(session_id)
         if log and has_human_message(log):
             model, details = describe_session(log, folder)
             unique = unique_title(title, titles_taken)
             titles_taken.append(unique)
-            sessions[session_title(unique, model)] = details
-    return sessions
+            result[session_title(unique, model)] = details
+    return result
 
 
-print(json.dumps(describe_folder(sys.argv[1]), ensure_ascii=False, indent=2))
+if __name__ == '__main__':
+    print(json.dumps(describe_folder(sys.argv[1]), ensure_ascii=False, indent=2))
